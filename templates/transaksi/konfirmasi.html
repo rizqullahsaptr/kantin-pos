@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set aktif = 'pesanan' %}
+{% block judul %}Konfirmasi Transaksi{% endblock %}
+{% block halaman %}Konfirmasi Transaksi{% endblock %}
+{% block isi %}
+
+<a class="btn ghost sm" href="{{ url_for('transaksi.pesanan') }}" style="align-self:flex-start">‹ Kembali ke pesanan</a>
+
+<div class="centerwrap">
+  <div class="rcard">
+    <div class="h">Konfirmasi Transaksi</div>
+    <div class="i">Periksa kembali pesanan sebelum disimpan</div>
+
+    <div style="margin-top:20px">
+      {% for b in keranjang %}
+      <div class="oitem">
+        <span>{{ b.nama_produk }} &times; {{ b.jumlah }}</span>
+        <span><b>{{ b.subtotal|rupiah }}</b></span>
+      </div>
+      {% endfor %}
+      <div class="ototal"><span>Total</span><span>{{ total|rupiah }}</span></div>
+    </div>
+
+    <form method="post" action="{{ url_for('transaksi.simpan') }}">
+      <input type="hidden" name="token" value="{{ session.get('token_simpan', '') }}">
+      <div class="ractions">
+        <a class="btn ghost" href="{{ url_for('transaksi.batal') }}"
+           onclick="event.preventDefault();document.getElementById('form-batal').submit();">Batalkan</a>
+        <button class="btn" type="submit">Simpan Transaksi</button>
+      </div>
+    </form>
+
+    <form id="form-batal" method="post" action="{{ url_for('transaksi.batal') }}"></form>
+
+    <p class="catatan" style="margin-top:18px">
+      Total dihitung ulang di server dari harga dan stok terbaru pada database saat transaksi
+      disimpan. Jika stok sudah tidak mencukupi, seluruh transaksi dibatalkan.
+    </p>
+  </div>
+</div>
+
+{% endblock %}

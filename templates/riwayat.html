@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set aktif = 'riwayat' %}
+{% block judul %}Riwayat Transaksi{% endblock %}
+{% block halaman %}Riwayat Transaksi{% endblock %}
+{% block isi %}
+
+<div class="card">
+  <form method="get" action="{{ url_for('main.riwayat') }}" class="fieldrow">
+    <div class="fg" style="width:210px">
+      <label class="flabel" for="dari">Dari tanggal</label>
+      <input class="inp" id="dari" name="dari" type="date" value="{{ dari }}">
+    </div>
+    <div class="fg" style="width:210px">
+      <label class="flabel" for="sampai">Sampai tanggal</label>
+      <input class="inp" id="sampai" name="sampai" type="date" value="{{ sampai }}">
+    </div>
+    <button class="btn" type="submit">Terapkan Filter</button>
+    {% if ada_filter %}<a class="btn ghost" href="{{ url_for('main.riwayat') }}">Tampilkan Semua</a>{% endif %}
+  </form>
+  <div class="muted" style="font-size:13.5px;margin-top:10px">
+    Kosongkan salah satu tanggal untuk menyaring hanya dari satu sisi.
+    Periode bersifat inklusif: transaksi pada tanggal awal dan tanggal akhir ikut dihitung.
+  </div>
+</div>
+
+<div class="kpis" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px">
+  <div class="kpi"><div class="lbl">Jumlah Transaksi</div><div class="val">{{ ringkasan.jumlah_transaksi }}</div></div>
+  <div class="kpi"><div class="lbl">Total Penjualan</div><div class="val">{{ ringkasan.total_penjualan|rupiah }}</div></div>
+</div>
+
+<div class="alert info">Menampilkan periode: <b>{{ label_periode }}</b></div>
+
+{% for t in daftar %}
+<div class="card">
+  <h3>TR-{{ '%04d' % t.id_transaksi }} &middot; {{ t.tanggal|tanggal_id }} &middot; {{ t.kasir }}
+    <span class="tag ok" style="font-weight:600">Disimpan</span></h3>
+  <a class="btn ghost sm" href="{{ url_for('transaksi.bukti', id_transaksi=t.id_transaksi) }}">Lihat struk</a>
+  <table class="t">
+    <thead><tr><th style="width:52%">Produk</th><th style="width:16%">Jumlah</th>
+      <th style="width:16%" class="num">Harga</th><th style="width:16%" class="num">Subtotal</th></tr></thead>
+    <tbody>
+      {% for d in t['items'] %}
+      <tr><td>{{ d.nama_produk }}</td><td>{{ d.jumlah }}</td>
+        <td class="num">{{ d.harga|rupiah }}</td><td class="num">{{ d.subtotal|rupiah }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3" class="num"><b>Total</b></td>
+      <td class="num"><b>{{ t.total|rupiah }}</b></td></tr></tfoot>
+  </table>
+</div>
+{% else %}
+<div class="card"><div class="empty">Tidak ada transaksi pada periode {{ label_periode }}.
+  Coba longgarkan rentang tanggalnya.</div></div>
+{% endfor %}
+
+{% endblock %}

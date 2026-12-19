@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set aktif = 'pesanan' %}
+{% block judul %}Pesanan{% endblock %}
+{% block halaman %}Pesanan{% endblock %}
+{% block isi %}
+<div class="uas-order">
+  <a class="btn ghost uas-back" href="{{ url_for('transaksi.baru') }}"><span aria-hidden="true">‹</span> Tambah produk</a>
+  <div class="uas-order-grid">
+    <section class="card" aria-labelledby="barang">
+      <h3 id="barang">Daftar pesanan</h3>
+      <p class="tag warn">Belum tersimpan</p>
+      {% for item in keranjang %}
+      <div class="oitem">
+        <div><strong>{{ item.nama_produk }}</strong><small>{{ item.harga|rupiah }} per unit</small></div>
+        <div class="uas-steps">
+          <form method="post" action="{{ url_for('transaksi.kurangi_item', id_produk=item.id_produk) }}">
+            <input type="hidden" name="asal" value="pesanan">
+            <button class="btn ghost uas-step" type="submit" aria-label="Kurangi {{ item.nama_produk }}">−</button>
+          </form>
+          <b>{{ item.jumlah }}</b>
+          <form method="post" action="{{ url_for('transaksi.tambah_item') }}">
+            <input type="hidden" name="id_produk" value="{{ item.id_produk }}">
+            <input type="hidden" name="jumlah" value="1">
+            <input type="hidden" name="asal" value="pesanan">
+            <button class="btn ghost uas-step" type="submit" aria-label="Tambah {{ item.nama_produk }}">+</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p class="empty">Belum ada produk di pesanan.</p>
+      {% endfor %}
+    </section>
+    <aside class="card uas-order-total" aria-label="Ringkasan pesanan">
+      <span>Total pesanan</span><strong>{{ total|rupiah }}</strong>
+      {% if keranjang %}
+      <a class="btn wide" href="{{ url_for('transaksi.konfirmasi') }}">Lanjut ke konfirmasi</a>
+      <form method="post" action="{{ url_for('transaksi.batal') }}">
+        <input type="hidden" name="asal" value="pesanan">
+        <button class="btn ghost wide" type="submit">Batalkan transaksi</button>
+      </form>
+      {% else %}
+      <button class="btn wide" type="button" disabled>Lanjut ke konfirmasi</button>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

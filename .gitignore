@@ -1,0 +1,32 @@
+# Virtual environment
+.venv/
+.uv-cache/
+backup/
+venv/
+env/
+
+# Database kerja & uji (dibuat ulang dengan: python database/seed.py)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Bukti sementara
+bukti/_tmp_*
+bukti/_drive_*
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.db-wal
+*.db-shm
+.env
+.env.*

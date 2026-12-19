@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set aktif = 'produk' %}
+{% block judul %}Kelola Data Produk{% endblock %}
+{% block halaman %}Kelola Data Produk{% endblock %}
+{% block isi %}
+
+<div class="card">
+  <h3>Daftar Produk</h3>
+  <table class="t">
+    <thead><tr><th>Produk</th><th>Kategori</th><th class="num">Harga</th>
+      <th>Stok</th><th>Batas Minimum</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+      {% for p in produk %}
+      <tr class="{{ 'sorot' if request.args.get('sorot')|string == p.id_produk|string }}">
+        <td>{{ p.nama_produk }}</td>
+        <td class="muted">{{ p.kategori or '-' }}</td>
+        <td class="num">{{ p.harga|rupiah }}</td>
+        <td>{{ p.stok }}</td>
+        <td>{{ p.stok_minimum }}</td>
+        <td>
+          {% if p.status == 'aktif' %}<span class="tag ok">Aktif</span>
+          {% else %}<span class="tag off">Nonaktif</span>{% endif %}
+        </td>
+        <td>
+          <div class="actions">
+            <a class="btn ghost sm" href="{{ url_for('produk.ubah', id_produk=p.id_produk) }}">Ubah</a>
+            {% if p.status == 'aktif' %}
+            <form method="post" action="{{ url_for('produk.nonaktifkan', id_produk=p.id_produk) }}"
+                  onsubmit="return confirm('Nonaktifkan produk {{ p.nama_produk }}? Data tidak dihapus dari database.');">
+              <button class="btn ghost sm" type="submit">Nonaktifkan</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('produk.aktifkan', id_produk=p.id_produk) }}">
+              <button class="btn ghost sm" type="submit">Aktifkan</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">Belum ada produk.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <a class="btn" href="{{ url_for('produk.baru') }}">Tambah Produk</a>
+</div>
+
+<div class="alert info">
+  <b>Catatan implementasi Delete.</b> Sesuai FR-03, penghapusan produk diimplementasikan
+  sebagai <b>penonaktifan</b> (mengubah kolom <code class="kode">status</code>), bukan hapus fisik.
+  Alasannya: produk sudah direferensikan oleh <code class="kode">detail_transaksi</code>, sehingga
+  menghapus barisnya akan merusak riwayat transaksi. Produk nonaktif tidak dapat dipilih
+  pada transaksi baru.
+</div>
+
+{% endblock %}

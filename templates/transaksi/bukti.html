@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set aktif = 'riwayat' %}
+{% block judul %}Bukti Transaksi{% endblock %}
+{% block halaman %}Bukti transaksi{% endblock %}
+{% block isi %}
+<div class="uas-receipt-area">
+  <article class="uas-receipt" aria-label="Struk transaksi">
+    <header class="uas-receipt-head">
+      <h3>Kantin POS</h3>
+      <p>Struk penjualan</p>
+    </header>
+    <dl class="uas-receipt-meta">
+      <div><dt>No. transaksi</dt><dd>TR-{{ '%04d' % transaksi.id_transaksi }}</dd></div>
+      <div><dt>Tanggal</dt><dd>{{ transaksi.tanggal|tanggal_id }}</dd></div>
+      <div><dt>Kasir</dt><dd>{{ transaksi.kasir }}</dd></div>
+    </dl>
+    <ul class="uas-receipt-items">
+      {% for item in detail %}
+      <li>
+        <div><b>{{ item.nama_produk }}</b><small>{{ item.jumlah }} × {{ item.harga|rupiah }}</small></div>
+        <strong>{{ item.subtotal|rupiah }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="uas-receipt-total"><span>TOTAL</span><strong>{{ transaksi.total|rupiah }}</strong></div>
+  </article>
+  <div class="uas-receipt-actions">
+    <a class="btn ghost" href="{{ url_for('main.riwayat') }}">Kembali ke riwayat</a>
+    <button class="btn" type="button" data-print-receipt>Cetak struk</button>
+  </div>
+</div>
+{% endblock %}

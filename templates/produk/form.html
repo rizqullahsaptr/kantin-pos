@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set aktif = 'produk' %}
+{% block judul %}{{ 'Tambah Produk' if mode == 'baru' else 'Ubah Produk' }}{% endblock %}
+{% block halaman %}{{ 'Tambah Produk Baru' if mode == 'baru' else 'Ubah Data Produk' }}{% endblock %}
+{% block isi %}
+
+{% if galat %}<div class="alert err">{{ galat }}</div>{% endif %}
+
+<form method="post" class="card"
+      action="{{ url_for('produk.baru') if mode == 'baru' else url_for('produk.ubah', id_produk=id_produk) }}">
+  <h3>Data Produk</h3>
+  <div class="fieldrow">
+    <div class="fg grow">
+      <label class="flabel" for="nama_produk">Nama Produk *</label>
+      <input class="inp {{ 'galat' if field_galat == 'nama_produk' }}" id="nama_produk"
+             name="nama_produk" value="{{ produk.nama_produk or '' }}" maxlength="50" required>
+    </div>
+    <div class="fg" style="width:200px">
+      <label class="flabel" for="kategori">Kategori</label>
+      <input class="inp {{ 'galat' if field_galat == 'kategori' }}" id="kategori"
+             name="kategori" value="{{ produk.kategori or '' }}" maxlength="30">
+    </div>
+  </div>
+
+  <div class="fieldrow" style="margin-top:18px">
+    <div class="fg" style="width:190px">
+      <label class="flabel" for="harga">Harga (Rp) *</label>
+      <input class="inp {{ 'galat' if field_galat == 'harga' }}" id="harga" name="harga"
+             type="number" min="1" step="1" value="{{ produk.harga if produk.harga is not none else '' }}" required>
+    </div>
+    <div class="fg" style="width:150px">
+      <label class="flabel" for="stok">Stok *</label>
+      <input class="inp {{ 'galat' if field_galat == 'stok' }}" id="stok" name="stok"
+             type="number" min="0" step="1" value="{{ produk.stok if produk.stok is not none else '' }}" required>
+    </div>
+    <div class="fg" style="width:170px">
+      <label class="flabel" for="stok_minimum">Batas Minimum *</label>
+      <input class="inp {{ 'galat' if field_galat == 'stok_minimum' }}" id="stok_minimum"
+             name="stok_minimum" type="number" min="0" step="1"
+             value="{{ produk.stok_minimum if produk.stok_minimum is not none else '' }}" required>
+    </div>
+    {% if mode == 'ubah' %}
+    <div class="fg" style="width:170px">
+      <label class="flabel" for="status">Status</label>
+      <select class="inp" id="status" name="status">
+        <option value="aktif" {{ 'selected' if produk.status == 'aktif' }}>Aktif</option>
+        <option value="nonaktif" {{ 'selected' if produk.status == 'nonaktif' }}>Nonaktif</option>
+      </select>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="actions" style="margin-top:22px">
+    <button class="btn" type="submit">{{ 'Simpan Produk' if mode == 'baru' else 'Simpan Perubahan' }}</button>
+    <a class="btn ghost" href="{{ url_for('produk.daftar') }}">Batal</a>
+  </div>
+
+  <p class="catatan" style="margin-top:16px">
+    Validasi wajib, tipe data, dan rentang diperiksa di server. Kolom bertanda * wajib diisi.
+    Nama produk tidak dipaksa unik karena rancangan Modul 5 tidak menetapkan constraint tersebut.
+  </p>
+</form>
+
+{% endblock %}

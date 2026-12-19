@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% set aktif = 'dashboard' %}
+{% block judul %}Dashboard{% endblock %}
+{% block halaman %}Ringkasan kantin{% endblock %}
+{% block aksi_halaman %}
+{% if pengguna.role == 'kasir' %}
+<a class="btn" href="{{ url_for('transaksi.baru') }}">Mulai transaksi</a>
+{% endif %}
+{% endblock %}
+{% block isi %}
+<div class="kpis">
+  <div class="kpi"><div class="lbl">Transaksi Hari Ini</div><div class="val">{{ jumlah_transaksi }}</div></div>
+  <div class="kpi"><div class="lbl">Total Penjualan</div><div class="val">{{ total_penjualan|rupiah }}</div></div>
+  <div class="kpi"><div class="lbl">Produk Stok Rendah</div><div class="val">{{ stok_rendah|length }}</div></div>
+</div>
+
+{% if pengguna.role == 'pemilik' %}
+<div class="uas-dash-grid uas-analytics">
+  <section class="card" aria-labelledby="uas-sales-title">
+    <header class="uas-card-head"><h3 id="uas-sales-title">Penjualan per hari</h3><span>7 hari terakhir</span></header>
+    {% set maksimum = harian|map(attribute='total')|max %}
+    <ol class="uas-chart" aria-label="Nilai penjualan per tanggal">
+      {% for hari in harian %}
+      <li class="uas-chart-day{{ ' uas-chart-today' if loop.last }}" {% if loop.last %}aria-current="date"{% endif %}>
+        <span class="uas-chart-value">{{ hari.total|rupiah }}</span>
+        <div class="uas-chart-rail" aria-hidden="true">
+          <span {% if hari.total %}data-chart-bar{% endif %} style="--bar:{{ (hari.total * 100 / maksimum) if maksimum else 0 }}%"></span>
+        </div>
+        <span>{{ hari.label }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if not maksimum %}<p class="muted">Belum ada penjualan pada periode ini.</p>{% endif %}
+  </section>
+  <section class="card" aria-labelledby="uas-top-title">
+    <header class="uas-card-head"><h3 id="uas-top-title">Produk terlaris</h3><span>Seluruh periode</span></header>
+    {% if terlaris %}
+    <ol class="uas-ranking">
+      {% for item in terlaris %}
+      <li>
+        <div><span>{{ item.nama_produk }}</span><strong>{{ item.jumlah_terjual }} unit</strong></div>
+        <div class="uas-rank-rail" aria-hidden="true">
+          <span data-rank-bar style="--bar:{{ item.jumlah_terjual * 100 / terlaris[0].jumlah_terjual }}%"></span>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="muted">Belum ada produk terjual.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+
+<div class="uas-dash-grid">
+  <section class="card" aria-labelledby="uas-recent-title">
+    <header class="uas-card-head">
+      <h3 id="uas-recent-title">Transaksi terbaru</h3>
+      {% if pengguna.role == 'pemilik' %}
+        <a class="btn ghost sm" href="{{ url_for('main.laporan') }}">Laporan lengkap</a>
+      {% endif %}
+    </header>
+    {% for t in transaksi_terbaru %}
+    <div class="oitem">
+      <div><strong>TR-{{ '%04d' % t.id_transaksi }}</strong><small>{{ t.tanggal|tanggal_id }} · {{ t.kasir }}</small></div>
+      <div class="oright"><b>{{ t.total|rupiah }}</b><a class="btn ghost sm" href="{{ url_for('transaksi.bukti', id_transaksi=t.id_transaksi) }}" aria-label="Lihat bukti TR-{{ '%04d' % t.id_transaksi }}">Lihat bukti</a></div>
+    </div>
+    {% else %}
+    <p class="muted">Belum ada transaksi tersimpan.</p>
+    {% endfor %}
+  </section>
+  <section class="card" aria-labelledby="uas-stock-title">
+    <header class="uas-card-head"><h3 id="uas-stock-title">Stok perlu dicek</h3></header>
+    {% for p in stok_rendah %}
+    <div class="oitem"><div><strong>{{ p.nama_produk }}</strong><small>Minimum {{ p.stok_minimum }}</small></div><b>{{ p.stok }} unit</b></div>
+    {% else %}
+    <p class="muted">Semua stok aktif masih dalam batas.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

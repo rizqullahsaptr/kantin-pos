@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set aktif = 'stok' %}
+{% block judul %}Stok Produk{% endblock %}
+{% block halaman %}Stok Produk{% endblock %}
+{% block isi %}
+
+<div class="card">
+  <form method="get" action="{{ url_for('main.stok') }}" class="fieldrow">
+    <div class="fg grow">
+      <label class="flabel" for="q">Cari produk</label>
+      <input class="inp" id="q" name="q" value="{{ kata_kunci }}" placeholder="Nama atau kategori produk">
+    </div>
+    <button class="btn" type="submit">Cari</button>
+    {% if kata_kunci %}<a class="btn ghost" href="{{ url_for('main.stok') }}">Tampilkan Semua</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <h3>Lihat Stok</h3>
+  <table class="t">
+    <thead><tr><th>Produk</th><th>Kategori</th><th class="num">Harga</th>
+      <th>Stok</th><th>Batas Minimum</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for p in produk %}
+      {% set rendah = p.status == 'aktif' and p.stok < p.stok_minimum %}
+      <tr class="{{ 'low' if rendah }}">
+        <td>{{ p.nama_produk }}</td>
+        <td class="muted">{{ p.kategori or '-' }}</td>
+        <td class="num">{{ p.harga|rupiah }}</td>
+        <td>{{ p.stok }}</td>
+        <td>{{ p.stok_minimum }}</td>
+        <td>
+          {% if p.status != 'aktif' %}<span class="tag off">Nonaktif</span>
+          {% elif rendah %}<span class="tag warn">Stok Menipis</span>
+          {% else %}<span class="tag ok">Aman</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">Tidak ada produk yang cocok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="alert info">Baris berlatar kuning menandai produk aktif yang stoknya di bawah batas minimum (BR-05).</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% from "ikon.html" import ikon %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — Kantin POS</title>
+  <link rel="icon" href="{{ url_for('static', filename='media/kantin-pos.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/aprikot.css', v=2) }}">
+  <script defer src="{{ url_for('static', filename='media/gsap-3.15.0.min.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/aprikot.js', v=2) }}"></script>
+</head>
+<body>
+  <header class="uas-top"><div class="uas-wordmark"><span class="uas-emblem">{{ ikon('store') }}</span><strong>Kantin<span>POS</span></strong></div></header>
+  <main class="uas-login">
+    <figure class="uas-welcome">
+      <div class="uas-portrait" aria-hidden="true">
+        <div class="uas-photo" data-food="0"></div><div class="uas-photo" data-next-photo data-food="0"></div>
+      </div>
+      <figcaption><span>Selamat datang di kantin.</span><p data-food-title>Nasi Ayam</p><p data-food-copy>Ayam goreng, sambal, dan timun.</p></figcaption>
+    </figure>
+    <section class="uas-signin" aria-labelledby="judul-masuk">
+      <span class="uas-emblem" aria-hidden="true">{{ ikon('key') }}</span>
+      <h1 id="judul-masuk">Masuk ke Kantin POS</h1>
+      {% with pesan = get_flashed_messages(with_categories=true) %}
+        {% for kategori, teks in pesan %}
+        <div class="alert {{ 'ok' if kategori == 'sukses' else 'err' }}" role="status">{{ teks }}</div>
+        {% endfor %}
+      {% endwith %}
+      <form class="lform" method="post" action="{{ url_for('auth.halaman_login', next=request.args.get('next')) }}">
+        <div class="fg">
+          <label class="flabel" for="username">Username</label>
+          <input class="inp" id="username" name="username" value="{{ username }}" autocomplete="username" required>
+        </div>
+        <div class="fg">
+          <label class="flabel" for="password">Kata sandi</label>
+          <input class="inp" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn wide" type="submit">Masuk</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

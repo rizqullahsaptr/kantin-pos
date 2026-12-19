@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "transaksi/foto.html" import foto %}
+{% set aktif = 'transaksi_baru' %}
+{% block judul %}{{ produk.nama_produk }}{% endblock %}
+{% block halaman %}Detail produk{% endblock %}
+{% block isi %}
+<div class="uas-detail">
+  <a href="{{ url_for('transaksi.baru') }}" class="btn ghost uas-back"><span aria-hidden="true">‹</span> Kembali ke katalog</a>
+  <div class="uas-detail-grid">
+    {{ foto(produk.nama_produk) }}
+    <section class="card uas-detail-info" aria-label="Informasi produk">
+      {% if produk.kategori %}<span class="tag warn">{{ produk.kategori }}</span>{% endif %}
+      <h3>{{ produk.nama_produk }}</h3>
+      <p class="uas-price">{{ produk.harga|rupiah }}</p>
+      <div class="uas-detail-meta">
+        <span>Stok tersedia: {{ tersedia }}</span>
+        <form class="uas-selected" method="post" action="{{ url_for('transaksi.kurangi_item', id_produk=produk.id_produk) }}">
+          <input type="hidden" name="asal" value="detail">
+          <span>Di pesanan <strong>{{ jumlah }}</strong></span>
+          <button class="btn ghost uas-step" type="submit" aria-label="Kurangi {{ produk.nama_produk }}" {% if not jumlah %}disabled{% endif %}>−</button>
+        </form>
+      </div>
+      <form method="post" action="{{ url_for('transaksi.tambah_item') }}">
+        <input type="hidden" name="id_produk" value="{{ produk.id_produk }}">
+        <input type="hidden" name="jumlah" value="1">
+        <input type="hidden" name="asal" value="detail">
+        <button class="btn wide" type="submit" {% if not tersedia %}disabled{% endif %}>Tambah ke pesanan</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

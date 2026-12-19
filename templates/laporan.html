@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% set aktif = 'laporan' %}
+{% block judul %}Laporan Penjualan{% endblock %}
+{% block halaman %}Laporan Penjualan{% endblock %}
+{% block isi %}
+
+<div class="card">
+  <form method="get" action="{{ url_for('main.laporan') }}" class="fieldrow">
+    <div class="fg" style="width:190px">
+      <label class="flabel" for="periode">Periode</label>
+      <select class="inp" id="periode" name="periode">
+        {% for kode, teks in preset %}
+        <option value="{{ kode }}" {{ 'selected' if pilihan == kode }}>{{ teks }}</option>
+        {% endfor %}
+        <option value="kustom" {{ 'selected' if pilihan == 'kustom' }}>Rentang Tanggal</option>
+        <option value="semua" {{ 'selected' if pilihan == 'semua' }}>Seluruh Periode</option>
+      </select>
+    </div>
+    <div class="fg" style="width:190px">
+      <label class="flabel" for="dari">Dari tanggal</label>
+      <input class="inp" id="dari" name="dari" type="date" value="{{ dari }}">
+    </div>
+    <div class="fg" style="width:190px">
+      <label class="flabel" for="sampai">Sampai tanggal</label>
+      <input class="inp" id="sampai" name="sampai" type="date" value="{{ sampai }}">
+    </div>
+    <button class="btn" type="submit">Tampilkan</button>
+  </form>
+  <div class="muted" style="font-size:13.5px;margin-top:10px">
+    Pilih <b>Rentang Tanggal</b> untuk mengisi tanggal sendiri. Tanggal pada
+    kolom Dari/Sampai hanya dipakai bila periode disetel ke Rentang Tanggal.
+  </div>
+</div>
+
+<h3 style="margin:22px 0 12px">Periode laporan: {{ label_periode }}</h3>
+
+<div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+  <div class="kpi"><div class="lbl">Jumlah Transaksi</div><div class="val">{{ ringkasan.jumlah_transaksi }}</div></div>
+  <div class="kpi"><div class="lbl">Total Penjualan</div><div class="val sm">{{ ringkasan.total_penjualan|rupiah }}</div></div>
+  <div class="kpi"><div class="lbl">Rata-rata per Transaksi</div><div class="val sm">{{ ringkasan.rata_rata|rupiah }}</div></div>
+  <div class="kpi"><div class="lbl">Item Terjual</div><div class="val">{{ ringkasan.jumlah_item }}</div></div>
+</div>
+
+<div class="card">
+  <h3>Rekap per Hari</h3>
+  <table class="t">
+    <thead><tr><th style="width:34%">Tanggal</th><th style="width:33%">Jumlah Transaksi</th>
+      <th style="width:33%" class="num">Total Penjualan</th></tr></thead>
+    <tbody>
+      {% for h in per_hari %}
+      <tr><td>{{ h.hari }}</td><td>{{ h.jumlah_transaksi }}</td>
+        <td class="num">{{ h.total|rupiah }}</td></tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">Belum ada penjualan pada periode ini.</td></tr>
+      {% endfor %}
+    </tbody>
+    {% if per_hari %}
+    <tfoot><tr><td><b>Total</b></td><td><b>{{ ringkasan.jumlah_transaksi }}</b></td>
+      <td class="num"><b>{{ ringkasan.total_penjualan|rupiah }}</b></td></tr></tfoot>
+    {% endif %}
+  </table>
+</div>
+
+<div class="card">
+  <h3>Produk Terlaris</h3>
+  <table class="t">
+    <thead><tr><th style="width:8%">No</th><th style="width:40%">Produk</th>
+      <th style="width:18%">Terjual</th><th style="width:18%" class="num">Penjualan</th>
+      <th style="width:16%">Transaksi</th></tr></thead>
+    <tbody>
+      {% for p in terlaris %}
+      <tr><td>{{ loop.index }}</td><td>{{ p.nama_produk }}</td>
+        <td>{{ p.jumlah_terjual }} pcs</td>
+        <td class="num">{{ p.total_penjualan|rupiah }}</td>
+        <td>{{ p.jumlah_transaksi }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">Belum ada produk terjual pada periode ini.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Daftar Transaksi</h3>
+  <table class="t">
+    <thead><tr><th style="width:18%">ID</th><th style="width:26%">Tanggal</th>
+      <th style="width:22%">Kasir</th><th style="width:14%">Item</th>
+      <th style="width:20%" class="num">Total</th></tr></thead>
+    <tbody>
+      {% for t in daftar %}
+      <tr><td><a href="{{ url_for('transaksi.bukti', id_transaksi=t.id_transaksi) }}" class="uas-link">TR-{{ '%04d' % t.id_transaksi }}</a></td><td>{{ t.tanggal|tanggal_id }}</td>
+        <td>{{ t.kasir }}</td><td>{{ t.jumlah_item }}</td>
+        <td class="num">{{ t.total|rupiah }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">Tidak ada transaksi pada periode ini.</td></tr>
+      {% endfor %}
+    </tbody>
+    {% if daftar %}
+    <tfoot><tr><td colspan="4" class="num"><b>Total</b></td>
+      <td class="num"><b>{{ ringkasan.total_penjualan|rupiah }}</b></td></tr></tfoot>
+    {% endif %}
+  </table>
+  {% if ringkasan.jumlah_transaksi > daftar|length %}
+  <div class="muted" style="font-size:13.5px;margin-top:10px">
+    Ditampilkan {{ daftar|length }} transaksi terbaru dari {{ ringkasan.jumlah_transaksi }}
+    transaksi pada periode ini. Total di atas dihitung dari seluruh transaksi, bukan hanya
+    yang tampil.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>Rekap per Kasir</h3>
+  <table class="t">
+    <thead><tr><th style="width:50%">Kasir</th><th style="width:24%">Jumlah Transaksi</th>
+      <th style="width:26%" class="num">Total Penjualan</th></tr></thead>
+    <tbody>
+      {% for k in rekap_kasir %}
+      <tr><td>{{ k.kasir }}</td><td>{{ k.jumlah_transaksi }}</td>
+        <td class="num">{{ k.total|rupiah }}</td></tr>
+      {% else %}
+      <tr><td colspan="3" class="muted">Belum ada transaksi pada periode ini.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if not per_hari %}
+<div class="alert info">
+  Periode {{ label_periode }} belum memiliki penjualan tersimpan. Pilih periode lain,
+  atau buat transaksi terlebih dahulu lewat menu Transaksi Baru.
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,12 @@
+{% macro foto(nama) %}
+  {% set foto_menu = {
+    'nasi ayam':0, 'nasi goreng':1, 'mie goreng':2, 'es teh':3,
+    'bakso':4, 'soto ayam':5, 'ayam geprek':6, 'nasi pecel':7, 'gado-gado':8,
+    'sate ayam':9, 'capcay':10, 'es jeruk':11, 'es kopi susu':12, 'es cokelat':13,
+    'es susu stroberi':14, 'es lemon':15, 'es cendol':16
+  } %}
+  {% set id_foto = foto_menu.get(nama|lower) %}
+  <div class="uas-photo" {% if id_foto is not none %}data-food="{{ id_foto }}"{% endif %} aria-hidden="true">
+    {% if id_foto is none %}{{ nama[:1]|upper }}{% endif %}
+  </div>
+{% endmacro %}

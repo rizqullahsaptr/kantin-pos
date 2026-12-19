@@ -1,0 +1,71 @@
+{% from "ikon.html" import ikon %}
+{% macro menu(kunci, simbol, label, endpoint) -%}
+<a href="{{ url_for(endpoint) }}" {% if aktif == kunci %}class="active" aria-current="page"{% endif %}>{{ ikon(simbol) }}<span>{{ label }}</span></a>
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}Kantin POS{% endblock %} — Kantin POS</title>
+  <link rel="icon" href="{{ url_for('static', filename='media/kantin-pos.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/aprikot.css', v=2) }}">
+  {% if aktif == 'transaksi_baru' %}
+  <script defer src="{{ url_for('static', filename='media/lenis-1.3.17.min.js') }}"></script>
+  {% endif %}
+  {% if aktif == 'dashboard' %}
+  <script defer src="{{ url_for('static', filename='media/gsap-3.15.0.min.js') }}"></script>
+  {% endif %}
+  <script defer src="{{ url_for('static', filename='js/aprikot.js', v=2) }}"></script>
+</head>
+<body>
+<div class="app app--{{ pengguna.role }}">
+  <aside class="side">
+    {% if pengguna.role == 'pemilik' %}
+    <div class="brand uas-wordmark"><span class="uas-emblem">{{ ikon('store') }}</span><strong>Kantin<span>POS</span></strong></div>
+    {% endif %}
+    <nav class="nav" aria-label="Menu {{ 'Pemilik' if pengguna.role == 'pemilik' else 'Kasir' }}">
+      {{ menu('dashboard','dashboard','Dashboard','main.dashboard') }}
+      {% if pengguna.role == 'kasir' %}
+      {{ menu('transaksi_baru','utensils','Katalog','transaksi.baru') }}
+      {{ menu('pesanan','bag','Pesanan','transaksi.pesanan') }}
+      {% endif %}
+      {{ menu('riwayat','history','Riwayat' if pengguna.role == 'kasir' else 'Riwayat Transaksi','main.riwayat') }}
+      {{ menu('stok','boxes','Lihat Stok','main.stok') }}
+      {% if pengguna.role == 'pemilik' %}
+      {{ menu('produk','product','Kelola Produk','produk.daftar') }}
+      {{ menu('laporan','chart','Laporan Penjualan','main.laporan') }}
+      {% endif %}
+    </nav>
+    <div class="spacer"></div>
+    <div class="who"><strong>{{ pengguna.nama }}</strong><small>{{ 'Pemilik' if pengguna.role == 'pemilik' else 'Kasir' }}</small></div>
+    <div class="keluar">
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <button type="submit">{{ ikon('logout') }} Keluar</button>
+      </form>
+    </div>
+  </aside>
+  <div class="uas-shell">
+    {% if pengguna.role == 'kasir' %}
+    <header class="uas-appbar">
+      <div class="uas-wordmark"><span class="uas-emblem">{{ ikon('store') }}</span><strong>Kantin<span>POS</span></strong></div>
+      <a class="btn ghost uas-cart-link" href="{{ url_for('transaksi.pesanan') }}">{{ ikon('bag') }} Pesanan <span class="uas-count">{{ session.get('keranjang', [])|sum(attribute='jumlah') }}</span></a>
+    </header>
+    {% endif %}
+    <main class="content" data-page="{{ aktif }}"{% if request.endpoint == 'transaksi.detail_produk' %} data-detail{% endif %}>
+      <div class="pagehead">
+        <h1>{% block halaman %}{% endblock %}</h1>
+        {% block aksi_halaman %}{% endblock %}
+      </div>
+      {% with pesan = get_flashed_messages(with_categories=true) %}
+        {% for kategori, teks in pesan %}
+          <div class="alert {{ 'err' if kategori == 'error' else ('warn' if kategori == 'peringatan' else 'ok') }}" role="status">{{ teks }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block isi %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>
